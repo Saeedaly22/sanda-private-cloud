@@ -26,7 +26,7 @@ The environment separates the main responsibilities across three VMs:
 flowchart TD
     U["User / Browser"] --> T["Cloudflare Quick Tunnel"]
     T --> N["Nginx Reverse Proxy<br/>192.168.67.133"]
-    N --> A["Application VM<br/>192.168.67.131"]
+    N -. "upstream to verify" .-> A["Application VM<br/>192.168.67.131"]
     A --> D["Database VM<br/>MongoDB 8.0.32<br/>192.168.67.132"]
 ```
 
