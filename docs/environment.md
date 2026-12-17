@@ -1,6 +1,6 @@
 # Environment
 
-This page records the infrastructure details currently known for the Sanda lab. Values that have not been checked in VMware or on the guest OS are left out rather than guessed.
+This page records infrastructure details previously shared for the Sanda lab. They have not all been re-checked live in VMware or on the guest OS during this documentation pass. Treat version and resource values as a reported snapshot until refreshed from the running systems.
 
 ## Hypervisor host
 
