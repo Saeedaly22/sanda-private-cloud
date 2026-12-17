@@ -1,48 +1,48 @@
-# Security & Operations
+# Operations & Security
 
-This page separates what is currently known from the checks that still need to be performed.
+This page captures the main operational considerations for the Sanda lab without turning the project overview into a command-by-command setup guide.
 
-## Known configuration
+## Service Operations
 
-- The firewall interface is `ens33`.
-- The interface is assigned to the firewalld `public` zone.
-- External testing used a Cloudflare Quick Tunnel.
-- MongoDB is hosted on a separate VM from the application.
-- The application uses a local MongoDB database named `sanda`.
+The environment is managed as separate Linux servers:
 
-## Checks to complete
+- **Nginx:** reverse-proxy service on the dedicated web VM.
+- **Application:** Node.js / Express service on the application VM.
+- **Database:** MongoDB service on the database VM.
+- **External testing:** Cloudflare Quick Tunnel.
 
-### Network exposure
+Useful checks when maintaining the lab:
 
-- [ ] Record active firewalld services and ports on each VM.
-- [ ] Confirm MongoDB is reachable only from the application VM and required administration sources.
-- [ ] Confirm Nginx forwards only to the intended application upstream.
-- [ ] Record which host runs `cloudflared` and which local service the tunnel targets.
+```bash
+# Check service state
+sudo systemctl status nginx
+sudo systemctl status mongod
 
-### Identity and secrets
+# Validate Nginx configuration
+sudo nginx -t
 
-- [ ] Confirm administrative access uses named accounts and appropriately restricted privileges.
-- [ ] Check SSH access policy and key-based authentication.
-- [ ] Keep database passwords, Stripe secrets, session secrets, and API credentials outside Git.
-- [ ] Review file permissions for application environment files.
+# Review firewall configuration
+sudo firewall-cmd --get-active-zones
+sudo firewall-cmd --list-all
+```
 
-### Backup and recovery
+Run each command on the VM that hosts the relevant service.
 
-- [ ] Document the MongoDB backup method and verify that a restore can be completed.
-- [ ] Record how VM snapshots are used and their limitations.
-- [ ] Document application and Nginx configuration backup locations.
+## Security Considerations
 
-## Evidence worth adding
+- Keep database, application, and web-entry responsibilities separated.
+- Review firewalld rules and allow only the ports required by each service.
+- Restrict database access to the application and necessary administration paths.
+- Keep passwords, API credentials, payment secrets, and private keys outside source control.
+- Treat Cloudflare Quick Tunnel as a testing-access method, not a substitute for a production ingress and security design.
 
-Keep evidence focused. A screenshot or short command result is enough when it proves a useful point.
+## Operational Improvements
 
-- VM power state and assigned resources in ESXi.
-- `systemctl status` for the relevant services.
-- `nginx -t` output after validating the active configuration.
-- A successful application health check.
-- A controlled database connectivity test from the application VM.
-- A backup and restore test result.
+Potential next steps for the lab include:
 
-Redact usernames, tokens, public endpoints, and other sensitive values before publishing.
+- Centralized logs and basic service monitoring.
+- Automated database backups with a tested restore procedure.
+- Configuration backup for Nginx and application services.
+- Infrastructure provisioning and repeatable configuration using Terraform or Ansible.
 
-Do not mark a check as complete until it has been performed and its result reviewed.
+These are improvement areas, not claims that the features are already implemented.
