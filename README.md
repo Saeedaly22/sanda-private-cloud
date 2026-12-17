@@ -38,7 +38,7 @@ The Quick Tunnel was used for temporary external access during testing. The diag
 
 ## The lab environment
 
-The ESXi host has **8 CPU cores, 16 GB DDR5 RAM, and approximately 150 GB of free storage** at the time of this documentation snapshot.
+Based on the lab details previously shared, the ESXi host snapshot is **8 CPU cores, 16 GB DDR5 RAM, and approximately 150 GB of free storage**. These figures have not been re-read from ESXi during this documentation pass.
 
 | VM | Role | Address |
 |---|---|---|
