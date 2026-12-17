@@ -20,19 +20,21 @@ flowchart TB
     end
 
     Client --> Tunnel
-    Tunnel --> Proxy
-    Proxy --> App
+    Tunnel -. "origin to verify" .-> Proxy
+    Proxy -. "upstream to verify" .-> App
     App --> DB
 ```
 
-## Request path
+## Expected request path — pending configuration check
+
+The current working model is:
 
 1. A user opens the application through the temporary Cloudflare Quick Tunnel URL.
-2. The tunnel forwards the request to the Nginx entry point.
-3. Nginx reverse-proxies the request to the application VM.
+2. The tunnel forwards the request to a local origin. The host and target service still need confirmation.
+3. If Nginx is the tunnel origin, it reverse-proxies the request to the application VM. The configured upstream still needs confirmation.
 4. The Node.js / Express application communicates with MongoDB on the database VM.
 
-The exact upstream address, listener ports, tunnel command, and Nginx server-block settings will be added after checking the current configuration files.
+The diagram uses dotted arrows for the two links that have not yet been checked against the live `cloudflared` and Nginx configuration. The exact upstream address, listener ports, tunnel command, and Nginx server-block settings should be recorded only after inspection.
 
 ## Component responsibilities
 
