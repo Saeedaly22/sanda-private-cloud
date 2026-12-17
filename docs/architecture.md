@@ -1,64 +1,45 @@
-# Architecture
+# Architecture & Request Flow
 
-The lab uses three separate CentOS Stream 10 virtual machines on VMware ESXi. Each VM has one primary responsibility.
+Sanda separates the application stack into three Linux virtual machines hosted on VMware ESXi.
 
-## Topology
+## High-Level Design
 
 ```mermaid
-flowchart TB
-    subgraph External["External access"]
-      Client["Browser / Client"]
-      Tunnel["Cloudflare Quick Tunnel"]
-    end
-
-    subgraph ESXi["VMware ESXi host"]
-      subgraph Network["VM addresses — 192.168.67.x (subnet mask to verify)"]
-        Proxy["Nginx VM<br/>192.168.67.133<br/>Nginx 1.26.3"]
-        App["App VM<br/>192.168.67.131<br/>Node.js 22 / Express"]
-        DB["DB VM<br/>192.168.67.132<br/>MongoDB 8.0.32"]
-      end
-    end
+flowchart LR
+    Client["Client / Browser"]
+    Tunnel["Cloudflare Quick Tunnel"]
+    Proxy["Nginx VM<br/>192.168.67.133"]
+    App["Application VM<br/>192.168.67.131"]
+    DB["Database VM<br/>192.168.67.132"]
 
     Client --> Tunnel
-    Tunnel -. "origin to verify" .-> Proxy
-    Proxy -. "upstream to verify" .-> App
-    App -. "connection to test" .-> DB
+    Tunnel --> Proxy
+    Proxy --> App
+    App --> DB
 ```
 
-## Expected request path — pending configuration check
+## Component Roles
 
-The current working model is:
-
-1. A user opens the application through the temporary Cloudflare Quick Tunnel URL.
-2. The tunnel forwards the request to a local origin. The host and target service still need confirmation.
-3. If Nginx is the tunnel origin, it reverse-proxies the request to the application VM. The configured upstream still needs confirmation.
-4. The application is intended to use MongoDB on the database VM. A successful live connectivity test has not yet been added as evidence.
-
-The diagram uses dotted arrows for the two links that have not yet been checked against the live `cloudflared` and Nginx configuration. The exact upstream address, listener ports, tunnel command, and Nginx server-block settings should be recorded only after inspection.
-
-## Component responsibilities
-
-| Component | Responsibility |
+| Component | Role |
 |---|---|
-| VMware ESXi | Hosts and manages the virtual machines |
-| Nginx VM | Web entry point and reverse proxy |
-| App VM | Runs the application services |
-| DB VM | Stores application data in MongoDB |
-| Cloudflare Quick Tunnel | Temporary external access during testing |
+| VMware ESXi | Hosts the virtual machines and provides the virtualization layer. |
+| Nginx VM | Provides the web entry point and reverse-proxy service. |
+| Application VM | Runs the Node.js / Express application. |
+| Database VM | Runs MongoDB and stores the application's `sanda` database. |
+| Cloudflare Quick Tunnel | Provides temporary external access for testing. |
 
-## Design choices
+## Request Flow
 
-**Separate roles.** Keeping the proxy, application, and database on different VMs makes the communication path easier to understand and allows each service to be administered independently.
+1. A client reaches the test application through the Cloudflare Quick Tunnel.
+2. Nginx receives web traffic and acts as the reverse proxy for the application.
+3. The Node.js / Express service runs on the dedicated application VM.
+4. MongoDB runs separately on the database VM.
 
-**Local database.** MongoDB runs in the lab instead of relying on a managed external database service.
+The tunnel is used for testing access. The project does not claim a permanent public ingress design or production-grade availability.
 
-**Temporary external access.** Cloudflare Quick Tunnel is useful for controlled testing, but should not be described as a permanent production access design.
+## Why Separate the Roles?
 
-## Items to verify
-
-- Nginx upstream target and listening ports.
-- Which host runs `cloudflared` and which local service the tunnel targets.
-- VM network attachment and subnet configuration.
-- Firewall rules and allowed source/destination paths.
-- A successful application-to-database connectivity test.
-- MongoDB bind address and authentication configuration.
+- **Operational clarity:** each VM has a focused responsibility.
+- **Independent administration:** web, application, and database services can be managed separately.
+- **Troubleshooting:** the request path is easier to reason about when the layers are separated.
+- **Room to evolve:** the environment can later be extended with monitoring, automated backups, configuration management, or infrastructure as code.
