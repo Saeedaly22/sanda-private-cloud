@@ -12,7 +12,7 @@ flowchart TB
     end
 
     subgraph ESXi["VMware ESXi host"]
-      subgraph Network["VM network — 192.168.67.0/24"]
+      subgraph Network["VM addresses — 192.168.67.x (subnet mask to verify)"]
         Proxy["Nginx VM<br/>192.168.67.133<br/>Nginx 1.26.3"]
         App["App VM<br/>192.168.67.131<br/>Node.js 22 / Express"]
         DB["DB VM<br/>192.168.67.132<br/>MongoDB 8.0.32"]
