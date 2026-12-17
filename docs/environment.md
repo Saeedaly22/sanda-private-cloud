@@ -35,7 +35,8 @@ Free storage is a point-in-time figure, not the total datastore capacity or a pe
 
 - The guest interface referenced in the firewall configuration is `ens33`.
 - The active firewalld zone recorded for that interface is `public`.
-- The VM addresses are in the `192.168.67.0/24` network.
+- The configured VM addresses are `192.168.67.131`, `192.168.67.132`, and `192.168.67.133`.
+- The subnet mask, default gateway, and exact network prefix still need confirmation from the guest network configuration.
 
 Allowed ports and detailed firewall rules have not yet been recorded. They should be captured from the running system before being documented as the intended configuration.
 
