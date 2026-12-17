@@ -34,7 +34,7 @@ flowchart TD
 - **Application VM** — runs the Node.js / Express application.
 - **Database VM** — runs MongoDB, using the `sanda` database.
 
-The Quick Tunnel was used for temporary external access during testing. It is not a permanent production ingress design.
+The Quick Tunnel was used for temporary external access during testing. The diagram shows the likely ingress path, but the actual tunnel origin and Nginx upstream have not yet been confirmed from the live configuration. It is not a permanent production ingress design.
 
 ## The lab environment
 
