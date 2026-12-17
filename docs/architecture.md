@@ -22,7 +22,7 @@ flowchart TB
     Client --> Tunnel
     Tunnel -. "origin to verify" .-> Proxy
     Proxy -. "upstream to verify" .-> App
-    App --> DB
+    App -. "connection to test" .-> DB
 ```
 
 ## Expected request path — pending configuration check
@@ -32,7 +32,7 @@ The current working model is:
 1. A user opens the application through the temporary Cloudflare Quick Tunnel URL.
 2. The tunnel forwards the request to a local origin. The host and target service still need confirmation.
 3. If Nginx is the tunnel origin, it reverse-proxies the request to the application VM. The configured upstream still needs confirmation.
-4. The Node.js / Express application communicates with MongoDB on the database VM.
+4. The application is intended to use MongoDB on the database VM. A successful live connectivity test has not yet been added as evidence.
 
 The diagram uses dotted arrows for the two links that have not yet been checked against the live `cloudflared` and Nginx configuration. The exact upstream address, listener ports, tunnel command, and Nginx server-block settings should be recorded only after inspection.
 
@@ -60,4 +60,5 @@ The diagram uses dotted arrows for the two links that have not yet been checked 
 - Which host runs `cloudflared` and which local service the tunnel targets.
 - VM network attachment and subnet configuration.
 - Firewall rules and allowed source/destination paths.
+- A successful application-to-database connectivity test.
 - MongoDB bind address and authentication configuration.
