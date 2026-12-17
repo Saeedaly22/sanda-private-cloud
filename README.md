@@ -27,7 +27,7 @@ flowchart TD
     U["User / Browser"] --> T["Cloudflare Quick Tunnel"]
     T -. "target to verify" .-> N["Nginx Reverse Proxy<br/>192.168.67.133"]
     N -. "upstream to verify" .-> A["Application VM<br/>192.168.67.131"]
-    A --> D["Database VM<br/>MongoDB 8.0.32<br/>192.168.67.132"]
+    A -. "connection to test" .-> D["Database VM<br/>MongoDB 8.0.32<br/>192.168.67.132"]
 ```
 
 - **Nginx VM** — web entry point and reverse proxy.
