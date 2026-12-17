@@ -4,12 +4,12 @@ This page captures the main operational considerations for the Sanda lab without
 
 ## Service Operations
 
-The environment is managed as separate Linux servers:
+The application stack runs on separate Linux virtual machines:
 
 - **Nginx:** reverse-proxy service on the dedicated web VM.
 - **Application:** Node.js / Express service on the application VM.
 - **Database:** MongoDB service on the database VM.
-- **External testing:** Cloudflare Quick Tunnel.
+- **External testing:** Cloudflare Quick Tunnel can provide temporary remote access; the application does not depend on it to run inside the lab.
 
 Useful checks when maintaining the lab:
 
@@ -34,7 +34,7 @@ Run each command on the VM that hosts the relevant service.
 - Review firewalld rules and allow only the ports required by each service.
 - Restrict database access to the application and necessary administration paths.
 - Keep passwords, API credentials, payment secrets, and private keys outside source control.
-- Treat Cloudflare Quick Tunnel as a testing-access method, not a substitute for a production ingress and security design.
+- Treat Cloudflare Quick Tunnel as optional testing access, not as a replacement for a production ingress and security design.
 
 ## Operational Improvements
 
